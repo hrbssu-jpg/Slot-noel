@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code d'accès — Machine à Sous de Noël</title>
+<style>
+  body {
+    font-family: Georgia, serif;
+    background: linear-gradient(160deg, #0b1d3a, #3b0d0d);
+    color: #f5e9c9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 16px;
+    min-height: 100vh;
+  }
+  h1 { color: #ffd75e; font-size: 1.5em; margin-bottom: 8px; text-align: center; }
+  p  { max-width: 560px; text-align: center; line-height: 1.5; color: #bcd0f7; font-size: .95em; }
+  input {
+    width: min(560px, 90vw);
+    padding: 12px 14px;
+    font-size: 1em;
+    border-radius: 10px;
+    border: 2px solid #d4af37;
+    background: rgba(0,0,0,.4);
+    color: #fff;
+    margin: 18px 0 10px;
+  }
+  button {
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1em;
+    color: #0b1d3a;
+    background: linear-gradient(180deg, #ffd75e, #d4af37);
+    border: 2px solid #fff;
+    border-radius: 10px;
+    padding: 10px 26px;
+    cursor: pointer;
+  }
+  #qrcode {
+    margin-top: 24px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(255, 215, 94, .5);
+    display: none;
+  }
+  #err { color: #ff9aa2; margin-top: 12px; display: none; }
+</style>
+</head>
+<body>
+<h1>🎄 QR Code d'accès 🎅</h1>
+<p>Hébergez le jeu (GitHub Pages, Netlify Drop, serveur interne...), collez ici l'URL publique
+de <strong>index.html</strong>, puis générez le QR code : vos joueurs n'auront plus qu'à le flasher
+avec l'appareil photo de leur téléphone pour accéder à la machine à sous.</p>
+<input id="url" type="url" placeholder="https://mon-site.example.com/machine-noel/">
+<button onclick="makeQR()">Générer le QR code</button>
+<div id="qrcode"></div>
+<div id="err">Génération impossible : la bibliothèque QR n'a pas pu être chargée (connexion requise).</div>
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs@master/qrcode.min.js"></script>
+<script>
+function makeQR() {
+  const url = document.getElementById('url').value.trim();
+  if (!url) return;
+  const box = document.getElementById('qrcode');
+  box.innerHTML = '';
+  box.style.display = 'block';
+  document.getElementById('err').style.display = 'none';
+  if (typeof QRCode === 'undefined') {
+    document.getElementById('err').style.display = 'block';
+    box.style.display = 'none';
+    return;
+  }
+  new QRCode(box, { text: url, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M });
+}
+</script>
+</body>
+</html>

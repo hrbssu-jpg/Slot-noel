@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎰 Machine à Sous de Noël 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0b1d3a 0%, #14274e 45%, #3b0d0d 100%);
+    color: #f5e9c9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 40px;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .snowflake {
+    position: fixed;
+    top: -40px;
+    color: #fff;
+    opacity: .8;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 0;
+    user-select: none;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+  .machine {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    background: rgba(10, 20, 45, .72);
+    border: 3px solid #d4af37;
+    border-radius: 24px;
+    box-shadow: 0 0 40px rgba(212, 175, 55, .35), inset 0 0 30px rgba(0,0,0,.5);
+    padding: 24px 18px 28px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+  }
+  h1 {
+    font-size: 1.7em;
+    color: #ffd75e;
+    text-shadow: 0 0 12px rgba(255, 215, 94, .6);
+    margin-bottom: 4px;
+  }
+  .subtitle { font-size: .95em; color: #bcd0f7; margin-bottom: 16px; }
+  .essai-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #b3001b, #e63946);
+    color: #fff;
+    font-weight: bold;
+    padding: 6px 22px;
+    border-radius: 999px;
+    border: 2px solid #ffd75e;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .reels {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .reel {
+    width: 96px;
+    height: 96px;
+    font-size: 54px;
+    line-height: 96px;
+    background: linear-gradient(180deg, #fdf6e3, #f0e2bd);
+    border: 3px solid #d4af37;
+    border-radius: 16px;
+    box-shadow: inset 0 8px 18px rgba(0,0,0,.25);
+    overflow: hidden;
+    text-align: center;
+  }
+  .reel.spinning { animation: wobble .12s infinite alternate; }
+  @keyframes wobble { from { filter: blur(1px); } to { filter: blur(2px); } }
+  .gain-display {
+    font-size: 1.4em;
+    min-height: 1.6em;
+    color: #7CFC98;
+    text-shadow: 0 0 10px rgba(124, 252, 152, .5);
+    margin-bottom: 6px;
+  }
+  .message { min-height: 1.4em; color: #ffd75e; font-style: italic; margin-bottom: 14px; }
+  .total-bar {
+    background: rgba(255,255,255,.08);
+    border: 1px solid #d4af37;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 1.05em;
+  }
+  .bar-track {
+    height: 14px;
+    background: rgba(0,0,0,.45);
+    border-radius: 7px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2a9d3f, #7CFC98, #ffd75e);
+    border-radius: 7px;
+    transition: width .8s ease;
+  }
+  .history { list-style: none; margin-bottom: 18px; font-size: .95em; color: #bcd0f7; }
+  .history li { padding: 3px 0; }
+  #spinBtn {
+    font-family: inherit;
+    font-size: 1.25em;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #fff;
+    background: linear-gradient(180deg, #e63946, #8f0f1e);
+    border: 2px solid #ffd75e;
+    border-radius: 14px;
+    padding: 14px 44px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(230, 57, 70, .6);
+    transition: transform .1s;
+  }
+  #spinBtn:hover:not(:disabled) { transform: scale(1.05); }
+  #spinBtn:disabled { opacity: .5; cursor: not-allowed; }
+  #replayBtn {
+    display: none;
+    margin-left: 10px;
+    font-family: inherit;
+    font-size: 1em;
+    color: #0b1d3a;
+    background: linear-gradient(180deg, #ffd75e, #d4af37);
+    border: 2px solid #fff;
+    border-radius: 14px;
+    padding: 12px 26px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .final-banner {
+    display: none;
+    font-size: 1.25em;
+    color: #ffd75e;
+    text-shadow: 0 0 14px rgba(255, 215, 94, .8);
+    margin-top: 14px;
+    animation: pulse 1.2s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .rules {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    margin-top: 18px;
+    font-size: .85em;
+    color: #9fb4dd;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .confetti {
+    position: fixed;
+    font-size: 26px;
+    pointer-events: none;
+    z-index: 5;
+    animation: fall linear forwards;
+  }
+</style>
+</head>
+<body>
+<div class="machine">
+  <h1>🎄 Machine à Sous de Noël 🎅</h1>
+  <div class="subtitle">3 essais &mdash; cagnotte garantie de 1000 €</div>
+  <div class="essai-badge" id="essaiBadge">ESSAI 1 / 3</div>
+  <div class="reels">
+    <div class="reel" id="reel0">🎄</div>
+    <div class="reel" id="reel1">🎁</div>
+    <div class="reel" id="reel2">🔔</div>
+  </div>
+  <div class="gain-display" id="gainDisplay">—</div>
+  <div class="message" id="message">Appuyez sur LANCER pour commencer !</div>
+  <div class="total-bar">
+    Cagnotte : <strong id="totalText">0 €</strong> / 1000 €
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+  <ul class="history" id="history"></ul>
+  <button id="spinBtn">🎰 LANCER</button>
+  <button id="replayBtn">🔄 REJOUER</button>
+  <div class="final-banner" id="finalBanner">🎉🎉 Bravo ! Vous avez gagné 1000 € ! 🎉🎉</div>
+</div>
+<div class="rules">
+  La somme des gains des 3 essais est <strong>toujours exactement 1000 €</strong> :
+  la répartition entre les essais est tirée au hasard, mais le total est garanti.
+  🎅 = gros gain &nbsp;•&nbsp; 🎄 = beau gain &nbsp;•&nbsp; ⭐ = bon gain &nbsp;•&nbsp; 🎁 = gain moyen &nbsp;•&nbsp; 🔔 = petit gain &nbsp;•&nbsp; ❄️ = essai sans gain
+</div>
+
+<script>
+const UNITS = 10;
+const UNIT_VALUE = 100;
+const ALL_SYMBOLS = ['🔔','🎁','⭐','🎄','🎅','❄️','⛄','🕯️'];
+const TIERS = [
+  { max: 0,    sym: '❄️', label: 'Aïe, essai sans gain... La magie continue !' },
+  { max: 100,  sym: '🔔', label: 'Petites cloches de Noël !' },
+  { max: 300,  sym: '🎁', label: 'Un cadeau sous le sapin !' },
+  { max: 600,  sym: '⭐', label: 'Une étoile brillante !' },
+  { max: 900,  sym: '🎄', label: 'Magnifique sapin enneigé !' },
+  { max: 1000, sym: '🎅', label: 'Le Père Noël est généreux !' }
+];
+
+let essai = 1;
+let cumul = 0;
+let gains = [];
+let spinning = false;
+
+const randInt = n => Math.floor(Math.random() * (n + 1));
+
+function drawGains() {
+  const c1 = randInt(UNITS);
+  const c2 = randInt(UNITS);
+  const lo = Math.min(c1, c2);
+  const hi = Math.max(c1, c2);
+  let parts = [lo, hi - lo, UNITS - hi].map(u => u * UNIT_VALUE);
+  for (let i = parts.length - 1; i > 0; i--) {
+    const j = randInt(i);
+    [parts[i], parts[j]] = [parts[j], parts[i]];
+  }
+  return parts;
+}
+
+function tierFor(gain) {
+  for (const t of TIERS) if (gain <= t.max) return t;
+  return TIERS[TIERS.length - 1];
+}
+
+function comboFor(gain) {
+  const t = tierFor(gain);
+  if (gain === 0) return ['❄️', '❄️', '❄️'];
+  const other = ALL_SYMBOLS.filter(s => s !== t.sym)[randInt(ALL_SYMBOLS.length - 2)];
+  if (gain > 600) return [t.sym, t.sym, t.sym];
+  const combo = [t.sym, t.sym, other];
+  const k = randInt(2);
+  [combo[0], combo[k]] = [combo[k], combo[0]];
+  return combo;
+}
+
+function snowFall() {
+  for (let i = 0; i < 30; i++) {
+    const f = document.createElement('div');
+    f.className = 'snowflake';
+    f.textContent = ['❄','❅','❆','✻'][randInt(3)];
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (10 + Math.random() * 18) + 'px';
+    f.style.animationDuration = (6 + Math.random() * 8) + 's';
+    f.style.animationDelay = (-Math.random() * 10) + 's';
+    document.body.appendChild(f);
+  }
+}
+
+function celebrate() {
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = ['🎉','🎊','✨','❄️','🎁'][randInt(4)];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = (-10 - Math.random() * 30) + 'vh';
+    c.style.animationDuration = (3 + Math.random() * 3) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 6500);
+  }
+}
+
+function updateHUD() {
+  document.getElementById('essaiBadge').textContent = 'ESSAI ' + essai + ' / 3';
+  document.getElementById('totalText').textContent = cumul + ' €';
+  document.getElementById('barFill').style.width = (cumul / 10) + '%';
+}
+
+function spin() {
+  if (spinning || essai > 3) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('gainDisplay').textContent = '—';
+  document.getElementById('message').textContent = 'Les rouleaux tournent...';
+
+  const gain = gains[essai - 1];
+  const combo = comboFor(gain);
+  const reels = [0, 1, 2].map(i => document.getElementById('reel' + i));
+  reels.forEach(r => r.classList.add('spinning'));
+
+  const intervals = reels.map(r => setInterval(() => {
+    r.textContent = ALL_SYMBOLS[randInt(ALL_SYMBOLS.length - 1)];
+  }, 80));
+
+  const stopDelays = [900, 1500, 2100];
+  reels.forEach((r, i) => {
+    setTimeout(() => {
+      clearInterval(intervals[i]);
+      r.classList.remove('spinning');
+      r.textContent = combo[i];
+      if (i === 2) settle(gain);
+    }, stopDelays[i]);
+  });
+}
+
+function settle(gain) {
+  cumul += gain;
+  updateHUD();
+
+  const t = tierFor(gain);
+  document.getElementById('gainDisplay').textContent = gain === 0 ? '0 €' : '+' + gain + ' €';
+  document.getElementById('message').textContent = t.label;
+
+  const li = document.createElement('li');
+  li.textContent = 'Essai ' + essai + ' : ' + (gain === 0 ? '❄️ pas de gain' : comboFor(gain).join('') + ' → +' + gain + ' €');
+  document.getElementById('history').appendChild(li);
+
+  if (essai === 3) {
+    cumul = 1000;
+    updateHUD();
+    document.getElementById('finalBanner').style.display = 'block';
+    document.getElementById('spinBtn').style.display = 'none';
+    document.getElementById('replayBtn').style.display = 'inline-block';
+    document.getElementById('message').textContent = 'La cagnotte est complète !';
+    celebrate();
+  } else {
+    essai++;
+    document.getElementById('spinBtn').textContent = '🎰 ESSAI ' + essai;
+    document.getElementById('spinBtn').disabled = false;
+  }
+  spinning = false;
+}
+
+function reset() {
+  essai = 1;
+  cumul = 0;
+  gains = drawGains();
+  document.getElementById('history').innerHTML = '';
+  document.getElementById('finalBanner').style.display = 'none';
+  document.getElementById('spinBtn').style.display = 'inline-block';
+  document.getElementById('spinBtn').textContent = '🎰 LANCER';
+  document.getElementById('spinBtn').disabled = false;
+  document.getElementById('replayBtn').style.display = 'none';
+  document.getElementById('gainDisplay').textContent = '—';
+  document.getElementById('message').textContent = 'Nouvelle partie, bonne chance !';
+  updateHUD();
+}
+
+document.getElementById('spinBtn').addEventListener('click', spin);
+document.getElementById('replayBtn').addEventListener('click', reset);
+
+gains = drawGains();
+snowFall();
+updateHUD();
+</script>
+</body>
+</html>

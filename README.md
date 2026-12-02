@@ -19,7 +19,8 @@ Si le fichier est absent ou inaccessible, repli automatique sur la version synth
   entre les essais est tirée au hasard (coupe aléatoire de la cagnotte), mais le total
   est garanti. Pendant la partie, seul le gain du tirage en cours est affiché ; le
   gain total et le détail des 3 essais sont révélés en fin de partie.
-- Symboles : 🎅 gros gain • 🎄 beau gain • ⭐ bon gain • 🎁 moyen • 🔔 petit • ❄️ essai sans gain.
+- **3 symboles identiques = gain** (symbole selon le montant) ; **3 symboles différents = essai sans gain**.
+  Symboles : 🎅 gros gain • 🎄 beau gain • ⭐ bon gain • 🎁 moyen • 🔔 petit.
 
 ## Accès par QR code
 

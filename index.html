@@ -188,7 +188,8 @@
 </div>
 <div class="rules">
   3 essais, un gain à chaque tirage : <strong>le gain total est révélé en fin de partie</strong>.
-  🎅 = gros gain &nbsp;•&nbsp; 🎄 = beau gain &nbsp;•&nbsp; ⭐ = bon gain &nbsp;•&nbsp; 🎁 = gain moyen &nbsp;•&nbsp; 🔔 = petit gain &nbsp;•&nbsp; ❄️ = essai sans gain
+  <strong>3 symboles identiques = gain</strong>, 3 symboles différents = essai sans gain.
+  🎅 = gros gain &nbsp;•&nbsp; 🎄 = beau gain &nbsp;•&nbsp; ⭐ = bon gain &nbsp;•&nbsp; 🎁 = gain moyen &nbsp;•&nbsp; 🔔 = petit gain
 </div>
 
 <script>
@@ -514,13 +515,16 @@ function tierFor(gain) {
 
 function comboFor(gain) {
   const t = tierFor(gain);
-  if (gain === 0) return ['❄️', '❄️', '❄️'];
-  const other = ALL_SYMBOLS.filter(s => s !== t.sym)[randInt(ALL_SYMBOLS.length - 2)];
-  if (gain > 600) return [t.sym, t.sym, t.sym];
-  const combo = [t.sym, t.sym, other];
-  const k = randInt(2);
-  [combo[0], combo[k]] = [combo[k], combo[0]];
-  return combo;
+  if (gain === 0) {
+    const pool = ALL_SYMBOLS.filter(s => s !== t.sym);
+    const a = pool[randInt(pool.length - 1)];
+    let b = pool[randInt(pool.length - 1)];
+    while (b === a) b = pool[randInt(pool.length - 1)];
+    let c = pool[randInt(pool.length - 1)];
+    while (c === a || c === b) c = pool[randInt(pool.length - 1)];
+    return [a, b, c];
+  }
+  return [t.sym, t.sym, t.sym];
 }
 
 function snowFall() {
@@ -594,7 +598,7 @@ function settle(gain) {
   if (gain === 0) loseSound(); else { drawerSound(); winSound(gain); }
 
   const li = document.createElement('li');
-  li.textContent = 'Essai ' + essai + ' : ' + (gain === 0 ? '❄️ pas de gain' : comboFor(gain).join('') + ' → +' + gain + ' €');
+  li.textContent = 'Essai ' + essai + ' : ' + (gain === 0 ? '❄️ pas de gain' : tierFor(gain).sym.repeat(3) + ' → +' + gain + ' €');
   document.getElementById('history').appendChild(li);
 
   if (essai === 3) {

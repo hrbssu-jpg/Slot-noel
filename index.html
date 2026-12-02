@@ -264,6 +264,83 @@ function fanfareSound() {
   tone(2093, 0.8, 'sine', 0.12, 1.0);
 }
 
+function clap(t, vol) {
+  const ctx = ac();
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noiseBuffer(ctx);
+  bp.type = 'bandpass';
+  bp.frequency.value = 1400 + Math.random() * 2200;
+  bp.Q.value = 0.9;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03 + Math.random() * 0.04);
+  src.connect(bp).connect(g).connect(ctx.destination);
+  src.start(t);
+  src.stop(t + 0.09);
+}
+
+function applauseSound() {
+  if (muted) return;
+  const ctx = ac();
+  const t0 = ctx.currentTime + 0.7;
+  const bed = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  bed.buffer = noiseBuffer(ctx);
+  bed.loop = true;
+  bp.type = 'bandpass';
+  bp.frequency.value = 2400;
+  bp.Q.value = 0.5;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.045, t0 + 0.8);
+  g.gain.setValueAtTime(0.045, t0 + 3.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 5.2);
+  bed.connect(bp).connect(g).connect(ctx.destination);
+  bed.start(t0);
+  bed.stop(t0 + 5.4);
+  for (let i = 0; i < 90; i++) clap(t0 + Math.random() * 4.4, 0.02 + Math.random() * 0.05);
+}
+
+function fireworkBoom(t) {
+  const ctx = ac();
+  const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noiseBuffer(ctx);
+  src.loop = true;
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(900, t);
+  lp.frequency.exponentialRampToValueAtTime(120, t + 0.7);
+  g.gain.setValueAtTime(0.28, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+  src.connect(lp).connect(g).connect(ctx.destination);
+  src.start(t);
+  src.stop(t + 0.85);
+  const osc = ctx.createOscillator(), og = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(85, t);
+  osc.frequency.exponentialRampToValueAtTime(38, t + 0.45);
+  og.gain.setValueAtTime(0.3, t);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  osc.connect(og).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.55);
+}
+
+function fireworkSound() {
+  if (muted) return;
+  const ctx = ac();
+  [1.1, 2.3, 3.6, 4.9].forEach((d, i) => {
+    const t0 = ctx.currentTime + d + Math.random() * 0.3;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(700 + i * 120, t0);
+    osc.frequency.exponentialRampToValueAtTime(1500, t0 + 0.55);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.65);
+    fireworkBoom(t0 + 0.62);
+  });
+}
+
 const BPM = 104, BEAT = 60 / BPM, STEP = BEAT / 2;
 const JINGLE_BEATS = 32, LOOP_STEPS = JINGLE_BEATS * 2;
 const C5 = 523.3, D5 = 587.3, E5 = 659.3, F5 = 698.5, G5 = 784;
@@ -497,6 +574,8 @@ function settle(gain) {
     document.getElementById('replayBtn').style.display = 'inline-block';
     document.getElementById('message').textContent = 'La cagnotte est complète !';
     fanfareSound();
+    applauseSound();
+    fireworkSound();
     celebrate();
   } else {
     essai++;

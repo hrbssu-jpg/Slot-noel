@@ -90,30 +90,10 @@
     margin-bottom: 6px;
   }
   .message { min-height: 1.4em; color: #ffd75e; font-style: italic; margin-bottom: 14px; }
-  .total-bar {
-    background: rgba(255,255,255,.08);
-    border: 1px solid #d4af37;
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    font-size: 1.05em;
-  }
-  .bar-track {
-    height: 14px;
-    background: rgba(0,0,0,.45);
-    border-radius: 7px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-  .bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #2a9d3f, #7CFC98, #ffd75e);
-    border-radius: 7px;
-    transition: width .8s ease;
-  }
-  .history { list-style: none; margin-bottom: 18px; font-size: .95em; color: #bcd0f7; }
+  .history { display: none; list-style: none; margin-bottom: 18px; font-size: .95em; color: #bcd0f7; }
+  .history.show { display: block; }
   .history li { padding: 3px 0; }
+  .history li.total { color: #ffd75e; font-weight: bold; font-size: 1.15em; }
   #spinBtn {
     font-family: inherit;
     font-size: 1.25em;
@@ -183,18 +163,13 @@
   </div>
   <div class="gain-display" id="gainDisplay">—</div>
   <div class="message" id="message">Appuyez sur LANCER pour commencer !</div>
-  <div class="total-bar">
-    Cagnotte : <strong id="totalText">0 €</strong> / 1000 €
-    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
-  </div>
   <ul class="history" id="history"></ul>
   <button id="spinBtn">🎰 LANCER</button>
   <button id="replayBtn">🔄 REJOUER</button>
   <div class="final-banner" id="finalBanner">🎉🎉 Bravo ! Vous avez gagné 1000 € ! 🎉🎉</div>
 </div>
 <div class="rules">
-  La somme des gains des 3 essais est <strong>toujours exactement 1000 €</strong> :
-  la répartition entre les essais est tirée au hasard, mais le total est garanti.
+  3 essais, un gain à chaque tirage : <strong>le gain total est révélé en fin de partie</strong>.
   🎅 = gros gain &nbsp;•&nbsp; 🎄 = beau gain &nbsp;•&nbsp; ⭐ = bon gain &nbsp;•&nbsp; 🎁 = gain moyen &nbsp;•&nbsp; 🔔 = petit gain &nbsp;•&nbsp; ❄️ = essai sans gain
 </div>
 
@@ -275,8 +250,6 @@ function celebrate() {
 
 function updateHUD() {
   document.getElementById('essaiBadge').textContent = 'ESSAI ' + essai + ' / 3';
-  document.getElementById('totalText').textContent = cumul + ' €';
-  document.getElementById('barFill').style.width = (cumul / 10) + '%';
 }
 
 function spin() {
@@ -321,6 +294,11 @@ function settle(gain) {
   if (essai === 3) {
     cumul = 1000;
     updateHUD();
+    const totalLi = document.createElement('li');
+    totalLi.className = 'total';
+    totalLi.textContent = '🎉 Gain total : 1000 €';
+    document.getElementById('history').appendChild(totalLi);
+    document.getElementById('history').classList.add('show');
     document.getElementById('finalBanner').style.display = 'block';
     document.getElementById('spinBtn').style.display = 'none';
     document.getElementById('replayBtn').style.display = 'inline-block';
@@ -339,6 +317,7 @@ function reset() {
   cumul = 0;
   gains = drawGains();
   document.getElementById('history').innerHTML = '';
+  document.getElementById('history').classList.remove('show');
   document.getElementById('finalBanner').style.display = 'none';
   document.getElementById('spinBtn').style.display = 'inline-block';
   document.getElementById('spinBtn').textContent = '🎰 LANCER';

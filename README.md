@@ -9,7 +9,8 @@ Jeu de machine à sous en un seul fichier HTML, sans dépendance, thème Noël.
 - Chaque essai rapporte un gain aléatoire **multiple de 100 €** (0 €, 100 €, ..., 1000 €).
 - **La somme des gains des 3 essais est toujours exactement 1000 €** : la répartition
   entre les essais est tirée au hasard (coupe aléatoire de la cagnotte), mais le total
-  est garanti. Le compteur affiche le cumul et la barre se remplit jusqu'à 1000 €.
+  est garanti. Pendant la partie, seul le gain du tirage en cours est affiché ; le
+  gain total et le détail des 3 essais sont révélés en fin de partie.
 - Symboles : 🎅 gros gain • 🎄 beau gain • ⭐ bon gain • 🎁 moyen • 🔔 petit • ❄️ essai sans gain.
 
 ## Accès par QR code

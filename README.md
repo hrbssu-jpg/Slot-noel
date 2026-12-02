@@ -2,6 +2,11 @@
 
 Jeu de machine à sous en un seul fichier HTML, sans dépendance, thème Noël.
 
+**Musique de fond personnalisée** : si un fichier `Money.mp3` (libre de droits) est présent
+dans le dossier du jeu, il est joué en boucle ; sinon, repli automatique sur la version
+synthétisée « Jingle Bells + grelots ». La configuration se fait dans l'objet `SONS`
+en tête du script de `index.html`.
+
 ## Règles du jeu
 
 - **3 essais** par partie.

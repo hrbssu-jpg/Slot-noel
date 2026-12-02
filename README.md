@@ -5,6 +5,7 @@ Jeu de machine à sous en un seul fichier HTML, sans dépendance, thème Noël.
 ## Règles du jeu
 
 - **3 essais** par partie.
+  Sous-titre du jeu : « 3 essais » (la mention « cagnotte garantie de 1000 € » n'apparaît plus en en-tête).
 - Chaque essai rapporte un gain aléatoire **multiple de 100 €** (0 €, 100 €, ..., 1000 €).
 - **La somme des gains des 3 essais est toujours exactement 1000 €** : la répartition
   entre les essais est tirée au hasard (coupe aléatoire de la cagnotte), mais le total

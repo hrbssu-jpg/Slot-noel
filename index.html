@@ -448,9 +448,15 @@ function scheduler() {
   }
 }
 
+function resolveAudioUrl(u) {
+  const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  if (m) return 'https://drive.google.com/uc?export=download&id=' + m[1];
+  return u;
+}
+
 function bgFile() {
   if (!bgAudio) {
-    bgAudio = new Audio(SONS.musiqueFond);
+    bgAudio = new Audio(resolveAudioUrl(SONS.musiqueFond));
     bgAudio.loop = true;
     bgAudio.volume = 0.35;
     bgAudio.addEventListener('error', () => {

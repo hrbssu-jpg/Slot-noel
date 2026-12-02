@@ -306,7 +306,7 @@ function fireworkBoom(t) {
   lp.type = 'lowpass';
   lp.frequency.setValueAtTime(900, t);
   lp.frequency.exponentialRampToValueAtTime(120, t + 0.7);
-  g.gain.setValueAtTime(0.28, t);
+  g.gain.setValueAtTime(0.45, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
   src.connect(lp).connect(g).connect(ctx.destination);
   src.start(t);
@@ -315,7 +315,7 @@ function fireworkBoom(t) {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(85, t);
   osc.frequency.exponentialRampToValueAtTime(38, t + 0.45);
-  og.gain.setValueAtTime(0.3, t);
+  og.gain.setValueAtTime(0.5, t);
   og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
   osc.connect(og).connect(ctx.destination);
   osc.start(t);
@@ -332,7 +332,7 @@ function fireworkSound() {
     osc.frequency.setValueAtTime(700 + i * 120, t0);
     osc.frequency.exponentialRampToValueAtTime(1500, t0 + 0.55);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.15);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.6);
     osc.connect(g).connect(ctx.destination);
     osc.start(t0);
